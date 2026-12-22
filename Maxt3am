@@ -1,3 +1,111 @@
 vless://8344360f-0349-4784-a19f-33fd92e89389@172.64.80.1:443?encryption=none&type=grpc&security=tls&sni=sync.2ml.bid&fp=firefox&alpn=h2%2Chttp%2F1.1&serviceName=v3-direct#%F0%9F%87%BA%F0%9F%87%B8%20United%20States%20%7C%20TG%3A%20%40HardVpn_robot%20t.me%2Frjsxrd
 vless://8344360f-0349-4784-a19f-33fd92e89389@172.64.80.1:443?encryption=none&type=grpc&security=tls&sni=sync.2ml.bid&fp=firefox&alpn=h2%2Chttp%2F1.1&serviceName=v3-direct#%F0%9F%87%BA%F0%9F%87%B8%20United%20States%20%7C%20TG%3A%20%40HardVpn_robot%20t.me%2Frjsxrd
 vless://8344360f-0349-4784-a19f-33fd92e89389@172.64.80.1:443?encryption=none&type=grpc&security=tls&sni=sync.2ml.bid&fp=firefox&alpn=h2%2Chttp%2F1.1&serviceName=v3-direct#%F0%9F%87%BA%F0%9F%87%B8%20United%20States%20%7C%20TG%3A%20%40HardVpn_robot%20t.me%2Frjsxrd
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "dns": {
+    "servers": [
+      "https+local://1.1.1.1/dns-query",
+      "https+local://8.8.8.8/dns-query",
+      "localhost"
+    ],
+    "queryStrategy": "UseIPv4"
+  },
+  "inbounds": [
+    {
+      "tag": "socks-in",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls", "quic"]
+      },
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      }
+    },
+    {
+      "tag": "http-in",
+      "port": 10809,
+      "listen": "127.0.0.1",
+      "protocol": "http",
+      "sniffing": {
+        "enabled": true,
+        "destOverride": ["http", "tls", "quic"]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "172.64.80.1",
+            "port": 443,
+            "users": [
+              {
+                "id": "8344360f-0349-4784-a19f-33fd92e89389",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "grpc",
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "sync.2ml.bid",
+          "fingerprint": "chrome",
+          "alpn": ["h2"]
+        },
+        "grpcSettings": {
+          "serviceName": "v3-direct",
+          "multiMode": true,
+          "idle_timeout": 60,
+          "health_check_timeout": 20,
+          "permit_without_stream": true
+        },
+        "sockopt": {
+          "tcpFastOpen": true,
+          "tcpKeepAliveInterval": 30,
+          "tcpNoDelay": true
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "type": "field",
+        "outboundTag": "block",
+        "domain": ["geosite:category-ads-all"]
+      },
+      {
+        "type": "field",
+        "outboundTag": "direct",
+        "ip": ["geoip:private", "geoip:ru"]
+      },
+      {
+        "type": "field",
+        "outboundTag": "direct",
+        "domain": ["geosite:private", "geosite:cn", "regexp:.*\\.ru$"]
+      }
+    ]
+  }
+}
